@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile containing subscription level and usage stats",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The unique Firebase Auth identifier"
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's full name"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar image URL"
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["free", "solo", "commercial"],
+          "description": "Subscription tier"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Time of creation"
+        }
+      },
+      "required": ["uid", "email", "tier", "createdAt"]
+    },
+    "Scan": {
+      "title": "Scan",
+      "description": "A single Launch-Risk scan performed by a user",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique scan ID"
+        },
+        "appName": {
+          "type": "string",
+          "description": "The name of the vibe-coded application being scanned"
+        },
+        "score": {
+          "type": "integer",
+          "description": "The launch-readiness score from 0 to 100"
+        },
+        "answers": {
+          "type": "object",
+          "description": "Key-value pair of question index to answered option index"
+        },
+        "risks": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Identified security and logic gaps"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of the scan"
+        }
+      },
+      "required": ["id", "appName", "score", "answers", "risks", "createdAt"]
+    },
+    "MarketingAsset": {
+      "title": "MarketingAsset",
+      "description": "An image generated with a custom aspect ratio for app launch materials (e.g., product hunt, linkedin)",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique image asset ID"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Prompt used to generate the image"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "description": "Custom aspect ratio chosen by user"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Base64 data or image URL"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of image creation"
+        }
+      },
+      "required": ["id", "prompt", "aspectRatio", "imageUrl", "createdAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "A diagnostic conversational transcript with a standard or advanced thinking model",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique chat thread ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Descriptive title of code review"
+        },
+        "messages": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Ordered conversation history"
+        },
+        "modelUsed": {
+          "type": "string",
+          "description": "The Gemini model used (e.g. gemini-3.1-flash-lite or gemini-3.1-pro-preview)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Thread creation timestamp"
+        }
+      },
+      "required": ["id", "title", "messages", "modelUsed", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Secure user profile mappings"
+    },
+    "/users/{userId}/scans/{scanId}": {
+      "schema": "Scan",
+      "description": "Scan history subcollection of user"
+    },
+    "/users/{userId}/images/{imageId}": {
+      "schema": "MarketingAsset",
+      "description": "Generated landing images and social media assets of user"
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": "ChatThread",
+      "description": "Diagnosis text logs and custom Gemini advice reviews"
+    }
+  }
+}

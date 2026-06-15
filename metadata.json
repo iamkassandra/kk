@@ -1,0 +1,6 @@
+{
+  "name": "ShipSafe AI",
+  "description": "The Vibe Coding Agent Launch Guardrail Kit & Interactive Scanner. Scan, protect, and launch your AI-built apps with absolute technical certainty.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

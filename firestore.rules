@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default-deny catch-all rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Global helper definitions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    // Validate Document ID parameter size and pattern (Guard against ID Poisoning)
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Match users collection
+    match /users/{userId} {
+      allow read, create, update: if isOwner(userId) && isValidId(userId);
+      allow delete: if false; // Profiles shouldn't be deleted direct from client
+
+      // Match user scans subcollection
+      match /scans/{scanId} {
+        allow read, create, update: if isOwner(userId) && isValidId(scanId);
+        allow delete: if isOwner(userId) && isValidId(scanId);
+      }
+
+      // Match user marketing images subcollection
+      match /images/{imageId} {
+        allow read, create, update: if isOwner(userId) && isValidId(imageId);
+        allow delete: if isOwner(userId) && isValidId(imageId);
+      }
+
+      // Match user chat records subcollection
+      match /chats/{chatId} {
+        allow read, create, update: if isOwner(userId) && isValidId(chatId);
+        allow delete: if isOwner(userId) && isValidId(chatId);
+      }
+    }
+  }
+}
